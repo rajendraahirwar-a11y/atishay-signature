@@ -165,6 +165,14 @@
           <label for="empLogo">Logo Image URL</label>
           <input type="text" id="empLogo" placeholder="Leave empty for official logo" oninput="renderSignature()">
         </div>
+        <div class="form-group">
+          <label for="empOtherLocation">Other Location / Branch Address (Optional)</label>
+          <input type="text" id="empOtherLocation" placeholder="e.g. Branch Office: Sector 17, Chandigarh" oninput="renderSignature()">
+        </div>
+        <div class="form-group">
+          <label for="empExtraCity">Additional City in Banner (Optional)</label>
+          <input type="text" id="empExtraCity" placeholder="e.g. DELHI, CHANDIGARH" oninput="renderSignature()">
+        </div>
       </div>
 
       <div class="btn-row">
@@ -185,6 +193,9 @@
     <div class="btn-row">
       <button type="button" class="btn-accent" onclick="copyFormattedSignature()">
         <span>📋</span> Copy Formatted Signature (For Gmail / Outlook)
+      </button>
+      <button type="button" class="btn-secondary" onclick="copyHtmlSource()">
+        <span>💻</span> Copy HTML Code
       </button>
     </div>
 
@@ -209,6 +220,40 @@
     return v.startsWith('+') ? v : '+91 ' + v;
   }
 
+  function escapeHtml(str) {
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function formatOtherLocationHtml(raw) {
+    const clean = raw.trim();
+    if (!clean) return '';
+    const colonIdx = clean.indexOf(':');
+    let contentHtml;
+    if (colonIdx > 0 && colonIdx < 35) {
+      const label = escapeHtml(clean.slice(0, colonIdx).trim());
+      const addr = escapeHtml(clean.slice(colonIdx + 1).trim());
+      contentHtml = `<strong>${label}:</strong> ${addr}`;
+    } else {
+      contentHtml = `<strong>Other Office:</strong> ${escapeHtml(clean)}`;
+    }
+    return `<div><span style="color: #0077b5; font-weight: bold;">&#128205;</span> ${contentHtml}</div>`;
+  }
+
+  function formatExtraCitiesHtml(raw) {
+    const cities = raw
+      .split(',')
+      .map(c => c.trim())
+      .filter(Boolean);
+    if (!cities.length) return '';
+    return cities
+      .map(city => ` <span style="color: #38b6ff; padding: 0 8px;">|</span> \n            ${escapeHtml(city.toUpperCase())}`)
+      .join('');
+  }
+
   function getSignatureHtml() {
     const name = document.getElementById('empName').value.trim() || '[Employee Name]';
     const designation = document.getElementById('empDesignation').value.trim() || '[Designation]';
@@ -217,6 +262,8 @@
     let website = document.getElementById('empWebsite').value.trim() || 'www.atishay.com';
     let webLink = website.startsWith('http') ? website : 'https://' + website;
     const logo = document.getElementById('empLogo').value.trim() || 'https://dimgrey-eel-694251.hostingersite.com/wp-content/uploads/2024/11/cropped-logo.png';
+    const otherLocationHtml = formatOtherLocationHtml(document.getElementById('empOtherLocation').value);
+    const extraCitiesHtml = formatExtraCitiesHtml(document.getElementById('empExtraCity').value);
 
     return `
 <table cellpadding="0" cellspacing="0" border="0" style="font-family: Arial, Helvetica, sans-serif; max-width: 770px; width: 100%; background-color: #ffffff; border-collapse: collapse;">
@@ -239,14 +286,14 @@
         Advancing Governments with Secure, Scalable, and Innovative IT Solutions
       </div>
 
-      <!-- Services Bar (Symbols Removed) -->
+      <!-- Services Bar -->
       <table cellpadding="0" cellspacing="0" border="0" style="background-color: #eef6fb; border-radius: 4px; width: 100%; margin-bottom: 8px;">
         <tr>
           <td style="padding: 5px 8px; font-size: 11px; color: #0a2240; font-weight: 600;">
-            Information Technology <span style="color: #88c4e8; padding: 0 5px;">|</span> 
-            Artificial Intelligence <span style="color: #88c4e8; padding: 0 5px;">|</span> 
-            Software Development <span style="color: #88c4e8; padding: 0 5px;">|</span> 
-            System Integration
+            &lt;/&gt; Information Technology <span style="color: #88c4e8; padding: 0 5px;">|</span> 
+            &#9881; Artificial Intelligence <span style="color: #88c4e8; padding: 0 5px;">|</span> 
+            &#9881; Software Development <span style="color: #88c4e8; padding: 0 5px;">|</span> 
+            &#9783; System Integration
           </td>
         </tr>
       </table>
@@ -268,6 +315,7 @@
       <div style="font-size: 11.5px; color: #222222; line-height: 1.5;">
         <div><span style="color: #0077b5; font-weight: bold;">&#128205;</span> <strong>Head Office:</strong> Plot No. 36, Zone-I, Maharana Pratap Nagar, Bhopal – 462011 (MP)</div>
         <div><span style="color: #0077b5; font-weight: bold;">&#128205;</span> <strong>Registered Office:</strong> 14-15 Khatau Building, 44 Bank Street, Fort, Mumbai – 1, Maharashtra, India</div>
+        ${otherLocationHtml}
       </div>
     </td>
   </tr>
@@ -283,10 +331,8 @@
             JAIPUR <span style="color: #38b6ff; padding: 0 8px;">|</span> 
             BENGALURU <span style="color: #38b6ff; padding: 0 8px;">|</span> 
             PATNA <span style="color: #38b6ff; padding: 0 8px;">|</span>
-            LUDHIANA <span style="color: #38b6ff; padding: 0 8px;">|</span>
-            RAIPUR <span style="color: #38b6ff; padding: 0 8px;">|</span>
-            SHIMLA <span style="color: #38b6ff; padding: 0 8px;">|</span>
-            KERALA
+            Ludhiana <span style="color: #38b6ff; padding: 0 8px;">|</span> 
+            SHIMLA${extraCitiesHtml}
           </td>
         </tr>
       </table>
@@ -331,6 +377,12 @@
     document.execCommand('copy');
     sel.removeAllRanges();
     notify('✅ Signature Copied! Ab Gmail me jaakar Paste (Ctrl+V) karein.');
+  }
+
+  function copyHtmlSource() {
+    navigator.clipboard.writeText(getSignatureHtml()).then(() => {
+      notify('✅ Raw HTML Code clipboard me copy ho gaya!');
+    });
   }
 
   function resetForm() {
