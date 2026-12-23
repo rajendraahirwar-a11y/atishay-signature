@@ -166,8 +166,8 @@
           <input type="text" id="empLogo" placeholder="Leave empty for official logo" oninput="renderSignature()">
         </div>
         <div class="form-group">
-          <label for="empOtherLocation">Other Location / Branch Address (Optional)</label>
-          <input type="text" id="empOtherLocation" placeholder="e.g. Branch Office: Sector 17, Chandigarh" oninput="renderSignature()">
+          <label for="empOtherLocation">Other Location / Branch (Optional)</label>
+          <input type="text" id="empOtherLocation" placeholder="e.g. Chandigarh, Indore" oninput="renderSignature()">
         </div>
       </div>
 
@@ -224,19 +224,16 @@
       .replace(/"/g, '&quot;');
   }
 
-  function formatOtherLocationHtml(raw) {
-    const clean = raw.trim();
-    if (!clean) return '';
-    const colonIdx = clean.indexOf(':');
-    let contentHtml;
-    if (colonIdx > 0 && colonIdx < 35) {
-      const label = escapeHtml(clean.slice(0, colonIdx).trim());
-      const addr = escapeHtml(clean.slice(colonIdx + 1).trim());
-      contentHtml = `<strong>${label}:</strong> ${addr}`;
-    } else {
-      contentHtml = `<strong>Other Office:</strong> ${escapeHtml(clean)}`;
-    }
-    return `<div><span style="color: #0077b5; font-weight: bold;">&#128205;</span> ${contentHtml}</div>`;
+  // Default cities + user ki add ki hui locations (comma se alag)
+  function getCitiesHtml(raw) {
+    const cities = ['MUMBAI', 'BHOPAL', 'JAIPUR', 'BENGALURU', 'PATNA', 'LUDHIANA', 'RAIPUR', 'SHIMLA', 'KERALA'];
+    raw.split(',').forEach(item => {
+      const city = item.trim().toUpperCase();
+      if (city && !cities.includes(city)) cities.push(city);
+    });
+    return cities
+      .map(city => `<span style="white-space: nowrap;">${escapeHtml(city)}</span>`)
+      .join(' <span style="color: #38b6ff; padding: 0 6px;">|</span> ');
   }
 
   function getSignatureHtml() {
@@ -247,14 +244,14 @@
     let website = document.getElementById('empWebsite').value.trim() || 'www.atishay.com';
     let webLink = website.startsWith('http') ? website : 'https://' + website;
     const logo = document.getElementById('empLogo').value.trim() || 'https://dimgrey-eel-694251.hostingersite.com/wp-content/uploads/2024/11/cropped-logo.png';
-    const otherLocationHtml = formatOtherLocationHtml(document.getElementById('empOtherLocation').value);
+    const citiesHtml = getCitiesHtml(document.getElementById('empOtherLocation').value);
 
     return `
 <table cellpadding="0" cellspacing="0" border="0" style="font-family: Arial, Helvetica, sans-serif; max-width: 770px; width: 100%; background-color: #ffffff; border-collapse: collapse;">
   <tr>
     <!-- Left Logo Section -->
     <td style="width: 135px; text-align: center; vertical-align: middle; padding: 12px 10px; border-right: 2px solid #5bc0de;">
-      <img src="${logo}" alt="ATISHAY" style="width: 140px; height: auto; display: block; margin: 0 auto;" />
+      <img src="${logo}" alt="ATISHAY" width="140" style="width: 140px; height: auto; display: block; margin: 0 auto;" />
     </td>
 
     <!-- Right Details Section -->
@@ -270,14 +267,14 @@
         Advancing Governments with Secure, Scalable, and Innovative IT Solutions
       </div>
 
-      <!-- Services Bar -->
+      <!-- Services Bar (1 Single Line) -->
       <table cellpadding="0" cellspacing="0" border="0" style="background-color: #eef6fb; border-radius: 4px; width: 100%; margin-bottom: 8px;">
         <tr>
-          <td style="padding: 5px 8px; font-size: 11px; color: #0a2240; font-weight: 600;">
-            &lt;/&gt; Information Technology <span style="color: #88c4e8; padding: 0 5px;">|</span> 
-            &#9881; Artificial Intelligence <span style="color: #88c4e8; padding: 0 5px;">|</span> 
-            &#9881; Software Development <span style="color: #88c4e8; padding: 0 5px;">|</span> 
-            &#9783; System Integration
+          <td style="padding: 5px 8px; font-size: 11px; color: #0a2240; font-weight: 600; white-space: nowrap;">
+            Information Technology <span style="color: #88c4e8; padding: 0 5px;">|</span> 
+            Artificial Intelligence <span style="color: #88c4e8; padding: 0 5px;">|</span> 
+            Software Development <span style="color: #88c4e8; padding: 0 5px;">|</span> 
+            System Integration
           </td>
         </tr>
       </table>
@@ -299,7 +296,6 @@
       <div style="font-size: 11.5px; color: #222222; line-height: 1.5;">
         <div><span style="color: #0077b5; font-weight: bold;">&#128205;</span> <strong>Head Office:</strong> Plot No. 36, Zone-I, Maharana Pratap Nagar, Bhopal – 462011 (MP)</div>
         <div><span style="color: #0077b5; font-weight: bold;">&#128205;</span> <strong>Registered Office:</strong> 14-15 Khatau Building, 44 Bank Street, Fort, Mumbai – 1, Maharashtra, India</div>
-        ${otherLocationHtml}
       </div>
     </td>
   </tr>
@@ -309,16 +305,8 @@
     <td colspan="2" style="padding-top: 5px;">
       <table cellpadding="0" cellspacing="0" border="0" style="width: 100%; background-color: #0a2240; border-left: 8px solid #38b6ff; border-right: 8px solid #38b6ff;">
         <tr>
-          <td style="text-align: center; padding: 7px 10px; color: #ffffff; font-size: 11.5px; font-weight: bold; letter-spacing: 0.8px;">
-            MUMBAI <span style="color: #38b6ff; padding: 0 6px;">|</span> 
-            BHOPAL <span style="color: #38b6ff; padding: 0 6px;">|</span> 
-            JAIPUR <span style="color: #38b6ff; padding: 0 6px;">|</span> 
-            BENGALURU <span style="color: #38b6ff; padding: 0 6px;">|</span> 
-            PATNA <span style="color: #38b6ff; padding: 0 6px;">|</span> 
-            LUDHIANA <span style="color: #38b6ff; padding: 0 6px;">|</span> 
-            RAIPUR <span style="color: #38b6ff; padding: 0 6px;">|</span> 
-            SHIMLA <span style="color: #38b6ff; padding: 0 6px;">|</span> 
-            KERALA
+          <td style="text-align: center; padding: 7px 10px; color: #ffffff; font-size: 11.5px; line-height: 1.7; font-weight: bold; letter-spacing: 0.8px;">
+            ${citiesHtml}
           </td>
         </tr>
       </table>
